@@ -1,0 +1,63 @@
+name: Build and publish bundles
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: Full commit SHA in yusi20006-max/ganjoor-data
+        required: true
+        default: f912d73a1acbf646a8638fffe21c9bbc75806102
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate pinned upstream commit
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+        run: |
+          set -euo pipefail
+          [[ "$UPSTREAM_REF" =~ ^[0-9a-f]{40}$ ]]
+          git init upstream
+          git -C upstream remote add origin https://github.com/yusi20006-max/ganjoor-data.git
+          git -C upstream fetch --depth 1 origin "$UPSTREAM_REF"
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_REF"
+          git -C upstream sparse-checkout init --cone
+          git -C upstream sparse-checkout set poets/hafez poets/saadi poets/moulavi poets/khayyam poets/ferdousi literary-sources.json
+      - name: Inventory source names for human rights review
+        run: python3 audit_sources.py upstream poets.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-audit-report
+          path: source-audit-report.json
+          if-no-files-found: error
+      - name: Build only after explicit source approval
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          policy=json.load(open("source_policy.json",encoding="utf-8"))
+          if not policy.get("approvedSourceNames"):
+              print("No sources approved. Audit artifact uploaded; no release will be created.")
+              raise SystemExit(0)
+          PY
+          python3 build_bundles.py --data upstream --poets poets.json --policy source_policy.json --out dist --upstream-commit "$UPSTREAM_REF"
+          python3 verify_bundles.py dist
+      - name: Publish immutable data release
+        if: ${{ hashFiles('dist/manifest.json') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+        run: |
+          set -euo pipefail
+          tag="data-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/* LICENSE NOTICE.md \
+            --title "Chameh data $tag" \
+            --notes "Derived from yusi20006-max/ganjoor-data@$UPSTREAM_REF. CC BY-NC-SA 4.0. Non-commercial. Credit: Ganjoor (https://ganjoor.net), https://github.com/ganjoor/ganjoor-data. See LICENSE and NOTICE.md."
