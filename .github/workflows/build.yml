@@ -25,10 +25,10 @@ jobs:
           git init upstream
           git -C upstream remote add origin https://github.com/yusi20006-max/ganjoor-data.git
           git -C upstream fetch --depth 1 origin "$UPSTREAM_REF"
-          git -C upstream checkout --detach FETCH_HEAD
-          test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_REF"
           git -C upstream sparse-checkout init --cone
           git -C upstream sparse-checkout set poets/hafez poets/saadi poets/moulavi poets/khayyam poets/ferdousi literary-sources.json
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_REF"
       - name: Inventory source names for human rights review
         run: python3 audit_sources.py upstream poets.json
       - uses: actions/upload-artifact@v4
@@ -41,15 +41,12 @@ jobs:
           UPSTREAM_REF: ${{ inputs.upstream_ref }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json
-          policy=json.load(open("source_policy.json",encoding="utf-8"))
-          if not policy.get("approvedSourceNames"):
-              print("No sources approved. Audit artifact uploaded; no release will be created.")
-              raise SystemExit(0)
-          PY
-          python3 build_bundles.py --data upstream --poets poets.json --policy source_policy.json --out dist --upstream-commit "$UPSTREAM_REF"
-          python3 verify_bundles.py dist
+          if python3 -c 'import json,sys; sys.exit(0 if json.load(open("source_policy.json",encoding="utf-8")).get("approvedSourceNames") else 1)'; then
+            python3 build_bundles.py --data upstream --poets poets.json --policy source_policy.json --out dist --upstream-commit "$UPSTREAM_REF"
+            python3 verify_bundles.py dist
+          else
+            echo "No sources approved. Audit artifact uploaded; no release will be created."
+          fi
       - name: Publish immutable data release
         if: ${{ hashFiles('dist/manifest.json') != '' }}
         env:
