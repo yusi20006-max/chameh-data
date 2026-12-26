@@ -1,0 +1,32 @@
+name: Bundle pipeline checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python tools
+        run: python -m py_compile build_bundles.py verify_bundles.py audit_sources.py
+      - name: Validate policy and allowlist
+        run: |
+          python - <<'PY'
+          import json
+          poets=json.load(open("poets.json",encoding="utf-8"))["poets"]
+          policy=json.load(open("source_policy.json",encoding="utf-8"))
+          assert poets == ["hafez","saadi","moulavi","khayyam","ferdousi"]
+          assert isinstance(policy.get("approvedSourceNames"),list)
+          assert len(policy["approvedSourceNames"]) == len(set(policy["approvedSourceNames"]))
+          print("allowlist and source policy structure OK; source approval intentionally pending")
+          PY
