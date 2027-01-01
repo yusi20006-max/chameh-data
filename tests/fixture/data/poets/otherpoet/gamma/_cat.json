@@ -1,0 +1,14 @@
+{
+  "Id": 21,
+  "Title": "دستهٔ مصنوعی گاما",
+  "FullUrl": "/otherpoet/gamma",
+  "Description": "",
+  "ChildCats": [],
+  "Poems": [
+    {
+      "Id": 201,
+      "Title": "شعر مصنوعی پنج",
+      "FullUrl": "/otherpoet/gamma/poem-five"
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 {
-  "approvedSourceNames": [],
-  "note": "Intentionally empty after the 2027-01-01 source audit (docs/SOURCE_AUDIT.md): no SourceName has sufficient documented rights evidence, and the 'sayer' (other/unknown) source can never be approved as-is. Do not approve a source name solely because its poet is historical or because a poem appears in Ganjoor."
+  "approvedSources": [],
+  "metadataApprovals": [],
+  "note": "Intentionally empty after the 2027-01-01 source audit (docs/SOURCE_AUDIT.md): no SourceName has sufficient documented rights evidence, and the 'sayer' (other/unknown) source can never be approved as-is. Approvals are granular: each approvedSources entry approves one exact sourceName for one poet (poets.json slug) and one top-level category slug only, as {\"poet\": \"<poet-slug>\", \"category\": \"<category-slug>\", \"sourceName\": \"<exact SourceName>\"}. Poet description, imageUrl and category descriptions are omitted from bundles unless a matching metadataApprovals entry {\"poet\": \"<poet-slug>\", \"field\": \"description|imageUrl|categoryDescription\"} is added after rights review. Do not approve a source name solely because its poet is historical or because a poem appears in Ganjoor.",
+  "schemaVersion": 2
 }

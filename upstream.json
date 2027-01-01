@@ -1,0 +1,5 @@
+{
+  "commit": "f912d73a1acbf646a8638fffe21c9bbc75806102",
+  "note": "Single source of truth for the pinned upstream commit; every workflow reads the pin from this file. Changing this pin requires a new source audit (docs/SOURCE_AUDIT.md) before any bundle is built from it.",
+  "repository": "yusi20006-max/ganjoor-data"
+}

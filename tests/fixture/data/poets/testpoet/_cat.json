@@ -1,0 +1,19 @@
+{
+  "Id": 10,
+  "Title": "شاعر آزمایشی",
+  "FullUrl": "/testpoet",
+  "Description": "",
+  "ChildCats": [
+    {
+      "Id": 11,
+      "Title": "دستهٔ مصنوعی الف",
+      "FullUrl": "/testpoet/alpha"
+    },
+    {
+      "Id": 12,
+      "Title": "دستهٔ مصنوعی ب",
+      "FullUrl": "/testpoet/beta"
+    }
+  ],
+  "Poems": []
+}

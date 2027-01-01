@@ -1,0 +1,24 @@
+{
+  "Id": 11,
+  "Title": "دستهٔ مصنوعی الف",
+  "FullUrl": "/testpoet/alpha",
+  "Description": "توضیح مصنوعی دسته که بدون تأیید فراداده نباید وارد بسته شود",
+  "ChildCats": [],
+  "Poems": [
+    {
+      "Id": 101,
+      "Title": "شعر مصنوعی یک",
+      "FullUrl": "/testpoet/alpha/poem-one"
+    },
+    {
+      "Id": 102,
+      "Title": "شعر مصنوعی دو",
+      "FullUrl": "/testpoet/alpha/poem-two"
+    },
+    {
+      "Id": 103,
+      "Title": "شعر مصنوعی خالی",
+      "FullUrl": "/testpoet/alpha/poem-empty"
+    }
+  ]
+}

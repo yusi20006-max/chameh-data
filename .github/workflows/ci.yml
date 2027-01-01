@@ -18,15 +18,41 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python tools
-        run: python -m py_compile build_bundles.py verify_bundles.py audit_sources.py
-      - name: Validate policy and allowlist
+        run: python -m py_compile build_bundles.py verify_bundles.py audit_sources.py tests/test_pipeline.py
+      - name: Validate allowlist, policy and upstream pin
         run: |
           python - <<'PY'
-          import json
-          poets=json.load(open("poets.json",encoding="utf-8"))["poets"]
-          policy=json.load(open("source_policy.json",encoding="utf-8"))
-          assert poets == ["hafez","saadi","moulavi","khayyam","ferdousi"]
-          assert isinstance(policy.get("approvedSourceNames"),list)
-          assert len(policy["approvedSourceNames"]) == len(set(policy["approvedSourceNames"]))
-          print("allowlist and source policy structure OK; source approval intentionally pending")
+          import json, re, sys
+          from pathlib import Path
+
+          def check(condition, message):
+              if not condition:
+                  print(f"::error::{message}")
+                  sys.exit(1)
+
+          poets = json.load(open("poets.json", encoding="utf-8"))["poets"]
+          check(poets == ["hafez", "saadi", "moulavi", "khayyam", "ferdousi"],
+                "poets allowlist changed unexpectedly")
+          policy = json.load(open("source_policy.json", encoding="utf-8"))
+          check("approvedSourceNames" not in policy,
+                "legacy global approvedSourceNames must not return")
+          check(policy.get("schemaVersion") == 2, "source policy schemaVersion must be 2")
+          check(isinstance(policy.get("approvedSources"), list),
+                "approvedSources must be a list")
+          check(isinstance(policy.get("metadataApprovals"), list),
+                "metadataApprovals must be a list")
+          pin = json.load(open("upstream.json", encoding="utf-8"))
+          check(bool(re.fullmatch(r"[0-9a-f]{40}", pin.get("commit", ""))),
+                "upstream.json commit must be a full lowercase SHA")
+          check(pin.get("repository") == "yusi20006-max/ganjoor-data",
+                "upstream.json repository must be yusi20006-max/ganjoor-data")
+          for workflow in sorted(Path(".github/workflows").glob("*.yml")):
+              text = workflow.read_text(encoding="utf-8")
+              check(not re.search(r"\b[0-9a-f]{40}\b", text),
+                    f"{workflow} hardcodes a commit SHA; read the pin from upstream.json")
+              check("upstream_ref" not in text,
+                    f"{workflow} must not accept an arbitrary upstream_ref")
+          print("allowlist, granular source policy and single upstream pin OK")
           PY
+      - name: Run synthetic fixture pipeline tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
