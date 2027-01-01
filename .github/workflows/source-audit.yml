@@ -6,6 +6,7 @@ on:
     paths:
       - "audit_sources.py"
       - "poets.json"
+      - "upstream.json"
       - ".github/workflows/source-audit.yml"
   workflow_dispatch:
 
@@ -17,17 +18,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Read pinned upstream commit
+        id: pin
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re, sys
+          pin = json.load(open("upstream.json", encoding="utf-8"))
+          commit = pin.get("commit", "")
+          repository = pin.get("repository", "")
+          if not re.fullmatch(r"[0-9a-f]{40}", commit):
+              sys.exit("upstream.json commit is not a full lowercase commit SHA")
+          if repository != "yusi20006-max/ganjoor-data":
+              sys.exit("upstream.json repository must be yusi20006-max/ganjoor-data")
+          print(f"commit={commit}")
+          print(f"repository={repository}")
+          PY
       - name: Checkout pinned Ganjoor data
+        env:
+          UPSTREAM_COMMIT: ${{ steps.pin.outputs.commit }}
+          UPSTREAM_REPOSITORY: ${{ steps.pin.outputs.repository }}
         run: |
           set -euo pipefail
           git init upstream
-          git -C upstream remote add origin https://github.com/yusi20006-max/ganjoor-data.git
+          git -C upstream remote add origin "https://github.com/${UPSTREAM_REPOSITORY}.git"
           # Partial clone avoids downloading unrelated poem blobs from the multi-GB source repository.
-          git -C upstream fetch --filter=blob:none --depth 1 origin f912d73a1acbf646a8638fffe21c9bbc75806102
+          git -C upstream fetch --filter=blob:none --depth 1 origin "$UPSTREAM_COMMIT"
           git -C upstream sparse-checkout init --cone
-          git -C upstream sparse-checkout set poets/hafez poets/saadi poets/moulavi poets/khayyam poets/ferdousi literary-sources.json
+          mapfile -t sparse_paths < <(python3 -c 'import json; [print("poets/" + p) for p in json.load(open("poets.json", encoding="utf-8"))["poets"]]; print("literary-sources.json")')
+          git -C upstream sparse-checkout set "${sparse_paths[@]}"
           git -C upstream checkout --detach FETCH_HEAD
-          test "$(git -C upstream rev-parse HEAD)" = "f912d73a1acbf646a8638fffe21c9bbc75806102"
+          test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_COMMIT"
       - name: Inventory third-party sources
         run: |
           python3 audit_sources.py upstream poets.json

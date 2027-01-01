@@ -1,0 +1,14 @@
+{
+  "Id": 20,
+  "Title": "شاعر آزمایشی دوم",
+  "FullUrl": "/otherpoet",
+  "Description": "",
+  "ChildCats": [
+    {
+      "Id": 21,
+      "Title": "دستهٔ مصنوعی گاما",
+      "FullUrl": "/otherpoet/gamma"
+    }
+  ],
+  "Poems": []
+}

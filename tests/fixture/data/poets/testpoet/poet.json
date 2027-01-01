@@ -1,0 +1,11 @@
+{
+  "Id": 1,
+  "Nickname": "شاعر آزمایشی",
+  "Name": "شاعر آزمایشی",
+  "FullUrl": "/testpoet",
+  "Description": "توضیح مصنوعی شاعر که بدون تأیید فراداده نباید وارد بسته شود",
+  "ImageUrl": "https://example.invalid/testpoet.jpg",
+  "BirthYearInLHijri": 700,
+  "DeathYearInLHijri": 760,
+  "PinOrder": 1
+}

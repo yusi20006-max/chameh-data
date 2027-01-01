@@ -1,0 +1,14 @@
+{
+  "Id": 12,
+  "Title": "دستهٔ مصنوعی ب",
+  "FullUrl": "/testpoet/beta",
+  "Description": "",
+  "ChildCats": [],
+  "Poems": [
+    {
+      "Id": 104,
+      "Title": "شعر مصنوعی چهار",
+      "FullUrl": "/testpoet/beta/poem-four"
+    }
+  ]
+}

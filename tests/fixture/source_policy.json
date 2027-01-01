@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "approvedSources": [
+    {
+      "poet": "testpoet",
+      "category": "alpha",
+      "sourceName": "منبع مصنوعی تأییدشده"
+    }
+  ],
+  "metadataApprovals": [],
+  "note": "Synthetic fixture policy for CI only. Approves one invented source name for one invented poet/category; it is not a rights approval for any real source."
+}

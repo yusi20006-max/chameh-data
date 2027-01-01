@@ -1,0 +1,26 @@
+{
+  "Id": 101,
+  "Title": "شعر مصنوعی یک",
+  "FullUrl": "/testpoet/alpha/poem-one",
+  "SourceName": "منبع مصنوعی تأییدشده",
+  "Verses": [
+    {
+      "VOrder": 0,
+      "Position": "Right",
+      "CoupletIndex": 0,
+      "Text": "مصرع مصنوعی نخست"
+    },
+    {
+      "VOrder": 1,
+      "Position": "Left",
+      "CoupletIndex": 0,
+      "Text": "مصرع مصنوعی دوم"
+    },
+    {
+      "VOrder": 2,
+      "Position": "Single",
+      "CoupletIndex": 1,
+      "Text": "بیت مصنوعی تنها"
+    }
+  ]
+}
