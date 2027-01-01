@@ -50,8 +50,8 @@ jobs:
               text = workflow.read_text(encoding="utf-8")
               check(not re.search(r"\b[0-9a-f]{40}\b", text),
                     f"{workflow} hardcodes a commit SHA; read the pin from upstream.json")
-              check("upstream_ref" not in text,
-                    f"{workflow} must not accept an arbitrary upstream_ref")
+              check(not re.search(r"upstream_ref\s*:|inputs\.upstream_ref", text),
+                    f"{workflow} must not accept an arbitrary upstream_ref input")
           print("allowlist, granular source policy and single upstream pin OK")
           PY
       - name: Run synthetic fixture pipeline tests
