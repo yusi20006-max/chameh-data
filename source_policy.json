@@ -1,4 +1,4 @@
 {
   "approvedSourceNames": [],
-  "note": "Intentionally empty. Review literary-sources.json, each poem SourceName, and third-party rights before approving any source name. Unknown sources must remain excluded."
+  "note": "Intentionally empty after the 2027-01-01 source audit (docs/SOURCE_AUDIT.md): no SourceName has sufficient documented rights evidence, and the 'sayer' (other/unknown) source can never be approved as-is. Do not approve a source name solely because its poet is historical or because a poem appears in Ganjoor."
 }
